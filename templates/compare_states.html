@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Compare States | BRFSS State Health Explorer{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Compare State Health Measures</h1>
+    <p>Map one health measure across the 50 states and DC. Drag the year slider under the map, or press Play, to watch the states change from year to year.</p>
+</section>
+
+{% if not has_data %}
+    <div class="empty-state">No cleaned data are available yet. Use the Data Explorer to refresh CDC data first.</div>
+{% else %}
+<section class="card">
+    <h2>Choose what to map</h2>
+    <form method="get" action="{{ url_for('compare_states') }}" class="filter-grid">
+        <!-- marks the request as a submitted form, so the choices come from the form instead of the session -->
+        <input type="hidden" name="submitted" value="1">
+        <label>
+            Health measure
+            <select name="measure" id="measure">
+                {% for label in measures %}<option value="{{ label }}" {% if label == choices.measure %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            Survey Response
+            <select name="answer" id="answer">
+                {% for answer in answer_lookup.get(choices.measure, []) %}<option value="{{ answer }}" {% if answer == choices.answer %}selected{% endif %}>{{ answer }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            Group
+            <select name="group">
+                {% for group in groups %}<option value="{{ group }}" {% if group == choices.group %}selected{% endif %}>{{ group }}</option>{% endfor %}
+            </select>
+        </label>
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Update map</button>
+            <a class="reset-link" href="{{ url_for('compare_states', reset=1) }}">Reset choices</a>
+        </div>
+    </form>
+    <p class="help-text">The map covers every year from {{ min_year }} to {{ max_year }}. Hover over a state for its percent, 95% confidence interval and rank.</p>
+</section>
+
+{% if measure_note %}
+    <div class="alert note">{{ measure_note }}</div>
+{% endif %}
+{% if error %}
+    <div class="alert error">{{ error }}</div>
+{% endif %}
+
+{% if map_html %}
+<section class="card">
+    <!-- Plotly library saved in the static folder by the route, so the map works offline -->
+    <script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+    {{ map_html|safe }}
+    <div class="plot-footnotes">
+        <p class="help-text">Colors use one range for all years, so a darker state in a later year has a higher percent. Rank 1 is the state with the highest percent that year.</p>
+        <p class="help-text">The District of Columbia is too small to see on the map. The table below includes it.</p>
+        <p class="help-text">To save the map for the year on the slider, use the camera button in the map's toolbar.</p>
+        {% for year, states in missing.items() %}
+            <p class="help-text">No estimate in {{ year }}: {{ states|join(', ') }}.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card">
+    <h2>{{ map_title }} (Percent)</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>State</th>{% for year in table.columns %}<th>{{ year }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for state, row in table.iterrows() %}
+                <tr><td>{{ state }}</td>{% for year in table.columns %}<td>{{ row[year]|display_value }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <a class="secondary-button download-link" href="{{ url_for('download_analysis_file', kind='states', name=file_stem) }}" download>Download table (CSV)</a>
+    <p class="help-text">The CSV has one row per state and year, with the percent, both 95% confidence limits and the rank. Empty cells mean no estimate.</p>
+</section>
+{% endif %}
+
+<script>
+    // survey responses available for each measure, and the response preselected when a measure is chosen
+    const answersByMeasure = {{ answer_lookup|tojson }}
+    const defaultAnswers = {{ default_answers|tojson }}
+    const measureSelect = document.getElementById("measure")
+    const answerSelect = document.getElementById("answer")
+
+    // refill the Survey Response dropdown with the responses of the newly chosen measure
+    measureSelect.addEventListener("change", function () {
+        const answers = answersByMeasure[measureSelect.value] || []
+        const preferred = defaultAnswers[measureSelect.value]
+        answerSelect.innerHTML = ""
+        for (const answer of answers) {
+            const option = document.createElement("option")
+            option.value = answer
+            option.textContent = answer
+            option.selected = answer === preferred
+            answerSelect.appendChild(option)
+        }
+    })
+</script>
+{% endif %}
+{% endblock %}
