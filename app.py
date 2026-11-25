@@ -20,6 +20,12 @@ from data_loader import load_cleaned_data, refresh_brfss_data # reads saved CSV 
 # trend over time filters, tables and plots for the Analysis page
 import analysis
 
+# state comparison map for the Compare States page
+import state_map
+
+# plotly.offline holds a copy of the Plotly JavaScript library, saved to static so maps work offline
+import plotly.offline
+
 # file locations
 BASE_DIR = Path(__file__).resolve().parent # file path that app.py is in
 RAW_DIR = BASE_DIR / "data" / "raw" # each new download saved to raw folder
@@ -70,7 +76,7 @@ COLUMN_LABELS = {
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "cs122-development-key"
 
-# Analysis page settings
+# ANALYSIS page settings
 # the current plot is saved here, inside the static folder Flask already serves to the browser
 PLOT_FILE = BASE_DIR / "static" / "plots" / "trend.png"
 # the numbers behind the current plot, offered as a CSV download
@@ -82,7 +88,18 @@ ANALYSIS_FIELDS = [
     "measure", "state", "compare_responses", "group_category", "group", "answer",
     "start_year", "end_year", "show_intervals",
 ]
-# cached copy of the cleaned data for the Analysis page, reread only when the file changes on disk
+
+# COMPARE STATES page settings
+# the state numbers behind the current map, offered as a CSV download
+STATE_TABLE_FILE = BASE_DIR / "static" / "plots" / "states.csv"
+# local copy of the Plotly JavaScript library, written once so the map needs no internet connection
+PLOTLY_JS_FILE = BASE_DIR / "static" / "js" / "plotly.min.js"
+# session key holding the Compare States form's last choices
+COMPARE_SESSION_KEY = "compare_choices"
+
+# CACHE
+# Shared by the Trends Over Time and Compare States pages
+# cached copy of the cleaned data, reread only when the file changes on disk
 analysis_cache = {"modified": None, "data": pd.DataFrame(), "answers": {}}
 
 
@@ -506,20 +523,149 @@ def download_analysis_file(kind):
     Parameters
     ----------
     kind : str
-        "png" for the plot or "csv" for the table, taken from the address
+        "png" for the trend plot, "csv" for the trend table, or "states" for
+        the Compare States table, taken from the address
 
     Returns
     -------
     flask.Response
         The file sent as an attachment, named from the name value in the address
     """
-    files = {"png": PLOT_FILE, "csv": TABLE_FILE}
-    if kind not in files or not files[kind].exists():
+    # each kind maps to the file on disk and the extension of the downloaded file
+    files = {"png": (PLOT_FILE, "png"), "csv": (TABLE_FILE, "csv"), "states": (STATE_TABLE_FILE, "csv")}
+    if kind not in files or not files[kind][0].exists():
         abort(404)
+    path, extension = files[kind]
     # keep only letters, digits, dashes and underscores, so the name cannot point anywhere else
     name = re.sub(r"[^a-z0-9_-]", "", request.args.get("name", "").lower()) or "trend"
     # as_attachment tells the browser to save the file, max_age=0 stops the browser reusing an older copy
-    return send_file(files[kind], as_attachment=True, download_name=f"{name}.{kind}", max_age=0)
+    return send_file(path, as_attachment=True, download_name=f"{name}.{extension}", max_age=0)
+
+
+def ensure_plotly_js():
+    """
+    Write the Plotly JavaScript library into the static folder if missing
+
+    The library comes from the installed plotly package, so the map works
+    without an internet connection, for example during a presentation
+    """
+    if not PLOTLY_JS_FILE.exists():
+        PLOTLY_JS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PLOTLY_JS_FILE.write_text(plotly.offline.get_plotlyjs(), encoding="utf-8")
+
+
+def read_compare_choices(starting, measures, groups):
+    """
+    Work out the Compare States form choices for this visit
+
+    Same rules as the Analysis page: a submitted form provides the choices,
+    a plain visit restores the choices remembered in the session, and the
+    Reset choices link returns the starting choices
+
+    Parameters
+    ----------
+    starting : dict
+        Starting value for measure, answer and group
+    measures : list of str
+        Short labels of the measures present in the data
+    groups : list of str
+        Groups offered in the Group dropdown
+
+    Returns
+    -------
+    dict
+        Values for measure, answer and group
+    """
+    if request.args.get("reset"):
+        session.pop(COMPARE_SESSION_KEY, None)
+        return dict(starting)
+    if request.args.get("submitted"):
+        choices = {field: request.args.get(field, "").strip() for field in starting}
+    else:
+        choices = dict(starting)
+        choices.update(session.get(COMPARE_SESSION_KEY, {}))
+    # a measure or group no longer offered falls back to the starting value
+    if choices.get("measure") not in measures:
+        choices["measure"] = starting["measure"]
+    if choices.get("group") not in groups:
+        choices["group"] = starting["group"]
+    return choices
+
+
+@app.route("/compare-states")
+def compare_states():
+    """
+    Display the Compare State Health Measures page
+
+    Builds an interactive US map for one health measure, survey response and
+    group, with every year from MIN_YEAR to MAX_YEAR on a slider, plus a table
+    of every state and year and a CSV download
+
+    Returns
+    -------
+    str
+        Rendered HTML for compare_states.html
+    """
+    data, answer_lookup = load_analysis_data()
+    if data.empty:
+        return render_template("compare_states.html", has_data=False)
+    ensure_plotly_js()
+
+    measures = [label for label in MEASURE_QUESTIONS if label in answer_lookup]
+    groups = [group for category_groups in analysis.GROUP_ORDER.values() for group in category_groups]
+    # the 50 states and DC present in the data, by full name
+    state_rows = data[data["locationabbr"].isin(state_map.STATE_ABBREVIATIONS)]
+    state_names = sorted(state_rows["locationdesc"].dropna().unique())
+
+    # starting choices: top measure, the default survey response for that measure, Female
+    starting = {"measure": measures[0], "answer": "", "group": "Female"}
+    choices = read_compare_choices(starting, measures, groups)
+    choices["answer"] = analysis.pick_answer(choices["measure"], choices["answer"], answer_lookup)
+    session[COMPARE_SESSION_KEY] = choices
+
+    context = {
+        "has_data": True,
+        "choices": choices,
+        "measures": measures,
+        "groups": groups,
+        "answer_lookup": answer_lookup,
+        "default_answers": analysis.DEFAULT_RESPONSES,
+        "min_year": MIN_YEAR,
+        "max_year": MAX_YEAR,
+        "measure_note": MEASURE_NOTES.get(choices["measure"], ""),
+        "error": "",
+        "map_html": "",
+        "map_title": "",
+        "table": None,
+        "missing": {},
+        "file_stem": "",
+    }
+    try:
+        table = state_map.filter_state_view(
+            data, choices["measure"], choices["answer"], choices["group"], MIN_YEAR, MAX_YEAR
+        )
+        title, subtitle = state_map.make_map_title(
+            choices["measure"], choices["answer"], choices["group"], MIN_YEAR, MAX_YEAR
+        )
+        file_stem = state_map.make_file_stem(
+            choices["measure"], choices["answer"], choices["group"], MIN_YEAR, MAX_YEAR
+        )
+        # state outlines come from static/topojson, so the map draws without an internet connection
+        context["map_html"] = state_map.build_state_map(
+            table, title, subtitle, file_stem=file_stem,
+            topojson_url=url_for("static", filename="topojson/"),
+        )
+        context["map_title"] = title
+        context["file_stem"] = file_stem
+        context["table"] = state_map.state_wide_table(table, state_names)
+        context["missing"] = state_map.states_without_data(table, state_names, MIN_YEAR, MAX_YEAR)
+        # index=False leaves out pandas row numbers, empty cells mark missing estimates
+        STATE_TABLE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        state_map.state_csv_table(table).to_csv(STATE_TABLE_FILE, index=False)
+    except ValueError as exc:
+        context["error"] = str(exc)
+
+    return render_template("compare_states.html", **context)
 
 
 if __name__ == "__main__":
