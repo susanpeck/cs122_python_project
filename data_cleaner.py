@@ -61,12 +61,41 @@ MEASURE_QUESTIONS = {
 }
 
 # Notes shown on the page when a measure is chosen, keyed by short label
-# Only measures with a change worth explaining to the user are listed
+# Only measures with a definition or change worth explaining to the user are listed
+# Wording checked against the BRFSS questionnaire and CDC calculated variable documentation
 MEASURE_NOTES = {
+    "Asthma (current)": "Adults who were ever told they have asthma and say they still have it.",
+    "Binge drinking": (
+        "CDC defines binge drinking differently by sex: 5 or more drinks on one occasion for men "
+        "and 4 or more for women."
+    ),
+    "Diabetes": (
+        "Women told they had diabetes only during pregnancy are counted in the separate "
+        "'Yes, pregnancy-related' response, not in Yes."
+    ),
+    "Fair or poor health": (
+        "Combines the Fair and Poor responses to 'How is your general health?', "
+        "the question behind General health rating."
+    ),
+    "Flu shot (ages 65+)": "Covers adults aged 65 and older only, so grouping by age shows a single 65+ line.",
     "Health insurance (ages 18-64)": (
         "CDC changed the answer wording starting in 2021. Answers were merged into Yes and No. "
-        "A jump between 2020 and 2021 may reflect a change in how CDC calculates this measure."
+        "A jump between 2020 and 2021 may reflect a change in how CDC calculates this measure. "
+        "Covers adults aged 18 to 64 only, so grouping by age has no 65+ line."
     ),
+    "Other cancer": (
+        "In 2011 this question came right after a separate skin cancer question. By 2022 it asked about "
+        "'melanoma or any other types of cancer', while the skin cancer question asked about skin cancer "
+        "that is not melanoma. Changes around that time may reflect the new wording."
+    ),
+    "Pneumonia vaccine (ages 65+)": (
+        "Covers adults aged 65 and older only, so grouping by age shows a single 65+ line."
+    ),
+    "Skin cancer": (
+        "By 2022 this question asked about skin cancer that is not melanoma, and melanoma was counted "
+        "under Other cancer. Changes around that time may reflect the new wording."
+    ),
+    "Weight category (BMI)": "BMI is calculated by CDC from the height and weight respondents report, not from measurements.",
 }
 
 # The 23 question texts alone, built from MEASURE_QUESTIONS so the two can never disagree
