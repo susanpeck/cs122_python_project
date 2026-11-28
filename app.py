@@ -217,6 +217,10 @@ def home():
     data = all_data.copy()
 
     selected = request.args.to_dict()
+    # a year or row count that is not a whole number, for example typed into the address, is ignored
+    for field in ["start_year", "end_year", "preview_rows"]:
+        if not selected.get(field, "").strip().isdigit():
+            selected.pop(field, None)
     indicator_filter = request.args.get("indicator", "").strip()
     if not data.empty:
         if indicator_filter and "question" in data:
