@@ -14,7 +14,7 @@ from flask import Flask, abort, flash, redirect, render_template, request, send_
 import pandas as pd
 
 # import functions and values created in other files
-from data_cleaner import MAX_YEAR, MIN_YEAR, MEASURE_NOTES, MEASURE_QUESTIONS, clean_brfss_data
+from data_cleaner import MAX_YEAR, MIN_YEAR, MEASURE_NOTES, MEASURE_QUESTIONS
 from data_loader import load_cleaned_data, refresh_brfss_data # reads saved CSV file, downloads from CDC
 
 # trend over time filters, tables and plots for the Analysis page
@@ -281,7 +281,6 @@ def refresh_data():
             group_category=group_category or None,
             group_value=group_value or None,
         )
-        clean_brfss_data(raw_data)  # Validation is performed before saving.
         flash(f"Refresh succeeded: {len(raw_data):,} rows downloaded and saved.", "success")
     except Exception as exc:  # Keep the existing local file if refresh fails.
         flash(
@@ -675,4 +674,5 @@ def compare_states():
 if __name__ == "__main__":
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     CLEANED_DIR.mkdir(parents=True, exist_ok=True)
-    app.run(debug=True)
+    # port 5001 because macOS AirPlay Receiver already uses Flask's default port 5000
+    app.run(debug=True, port=5001)
