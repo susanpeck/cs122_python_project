@@ -1,15 +1,22 @@
 # BRFSS State Health Explorer
-This project was created for SJSU Advanced Python Course CS122. This is a working title.
+This project was created for SJSU Advanced Python Course CS122.
 
 ## Authors
 - Susan Peck, GitHub: [susanpeck](https://github.com/susanpeck)
 - Kanishka Yadav, GitHub: [kanishkay](https://github.com/kanishkay)
 
 ## Project Description
-This project is a Python application that retrieves state-level health survey estimates from the CDC's Behavioral Risk Factor Surveillance System (BRFSS) and lets users explore them interactively. The app downloads BRFSS prevalence data from 2011 onward from the CDC's open data portal and stores the selected indicators locally as CSV files. Users choose a health indicator, a state, and a range of years through a web interface. The app then analyzes how prevalence has changed over time and, where the data allow, how results for women compare with results for men. Results are displayed through interactive visualizations, including time-series plots and comparisons between states. Where available, confidence intervals will be included to help users understand the uncertainty associated with survey estimates.
+This project is a Python application that retrieves state-level health survey estimates from the CDC's Behavioral Risk Factor Surveillance System (BRFSS) and lets users explore them interactively. The app downloads BRFSS prevalence data from 2011 onward from the CDC's open data portal and stores the selected indicators locally as CSV files. Users choose a health indicator, a state, and a range of years through a web interface. The app then analyzes how prevalence has changed over time and, where the data allow, how results for women compare with results for men. Results are displayed through interactive visualizations, including time-series plots and comparisons between states. Where available, 95% confidence intervals are shown to help users understand the uncertainty associated with survey estimates.
 
-<!-- Uncomment and update the path once a screenshot is added to the repo -->
-<!-- ![Screenshot of the app](docs/screenshot.png) -->
+### Screenshots
+**Data Explorer**
+![Data Explorer page](docs/data_explorer.png)
+
+**Trends Over Time**
+![Trends Over Time page](docs/trends_over_time.png)
+
+**Compare States**
+![Compare States page](docs/compare_states.png)
 
 ## Project Outline/Plan
 
@@ -65,10 +72,17 @@ To get or regenerate the data: run the app, open the Data Explorer page, choose 
 ## Installation
 1. Clone the repository:
 ```
-git clone git@github.com:susanpeck/cs122_python_project.git
+git clone https://github.com/susanpeck/cs122_python_project.git
 cd cs122_python_project
 ```
-2. Create and activate the conda environment:
+2. Create and activate a Python environment (Python 3.10 or newer). Either option works.
+
+   **Option A: built-in venv (no extra software needed on macOS)**
+```
+python3 -m venv .venv
+source .venv/bin/activate
+```
+   **Option B: conda**
 ```
 conda create -n cs122 python=3.12
 conda activate cs122
@@ -84,8 +98,11 @@ Launch the app with:
 ```
 python app.py
 ```
+(If your Mac reports `command not found: python`, use `python3 app.py`.)
 
-Then open the address shown in the terminal in a web browser.
+Then open the address shown in the terminal in a web browser (http://127.0.0.1:5001).
+
+**Note:** a fresh clone has no data. Start on the Data Explorer page and click **Refresh CDC data** for at least one measure before using the other two pages. This needs an internet connection the first time.
 
 Quick walkthrough:
 1. **Data Explorer:** choose a health measure and year range and click Refresh CDC data. Use the preview filters to check the downloaded rows.
@@ -129,6 +146,3 @@ cs122_python_project
 - Authors: Susan Peck and Kanishka Yadav
 - Course: CS122 Advanced Python, San José State University, Fall 2026
 - License: see the LICENSE file
-
-## Github notes
-Changes made on remote repositories should be "pulled" to local repositories to reflect recent changes
