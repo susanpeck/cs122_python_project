@@ -75,14 +75,7 @@ To get or regenerate the data: run the app, open the Data Explorer page, choose 
 git clone https://github.com/susanpeck/cs122_python_project.git
 cd cs122_python_project
 ```
-2. Create and activate a Python environment (Python 3.10 or newer). Either option works.
-
-   **Option A: built-in venv (no extra software needed on macOS)**
-```
-python3 -m venv .venv
-source .venv/bin/activate
-```
-   **Option B: conda**
+2. Create and activate the conda environment:
 ```
 conda create -n cs122 python=3.12
 conda activate cs122
