@@ -66,8 +66,8 @@ Visualization (planned, using matplotlib):
 
 Only 2011 and later data are used. CDC documentation for the 2011 data describes a change in weighting methods and the addition of cell phone respondents, so earlier years are not directly comparable.
 
-The `data` folder is ignored by git, so it will not exist after a fresh clone.
-To get or regenerate the data: run the app, open the Data Explorer page, choose a health measure and year range, and click **Refresh CDC data**. Each download is saved to `data/raw/` and merged into `data/cleaned/brfss_cleaned.csv`. Repeat for each measure you want to explore. The app creates the `data` folders the first time it runs.
+The repository includes a cleaned dataset (`data/cleaned/brfss_cleaned.csv`) covering **7 of the app's 23 measures** for 2011–2025: Current smoking, Binge drinking, Depression, Diabetes, General health rating, Asthma (current), and Heart attack. The app works with these right after cloning, with no API key or download needed. Asthma (current) and Heart attack include only some population groups.
+To add any of the other 16 measures: run the app, open the Data Explorer page, choose a health measure and year range, and click **Refresh CDC data**. Each download is saved to `data/raw/` and merged into `data/cleaned/brfss_cleaned.csv`. Repeat for each measure you want to explore. The app creates the `data` folders the first time it runs.
 
 ## Installation
 1. Clone the repository:
@@ -84,7 +84,7 @@ conda activate cs122
 ```
 pip install -r requirements.txt
 ```
-4. Download the data from inside the app (see Data sources above). No manual setup of the `data` folder is needed.
+4. No data setup is needed. The cleaned dataset for 7 of the 23 measures is included (see Data sources above).
 
 ## Usage
 Launch the app with:
@@ -95,10 +95,10 @@ python app.py
 
 Then open the address shown in the terminal in a web browser (http://127.0.0.1:5001).
 
-**Note:** a fresh clone has no data. Start on the Data Explorer page and click **Refresh CDC data** for at least one measure before using the other two pages. This needs an internet connection the first time.
+**Note:** the included data covers 7 of the 23 measures, and only those appear in the dropdowns at first. To explore another measure, open the Data Explorer page, choose it, and click **Refresh CDC data**. This needs an internet connection, but no API key.
 
 Quick walkthrough:
-1. **Data Explorer:** choose a health measure and year range and click Refresh CDC data. Use the preview filters to check the downloaded rows.
+1. **Data Explorer:** choose a health measure and use the preview filters to look at the rows. To add a measure that isn't included, choose it and click Refresh CDC data.
 2. **Trends Over Time:** choose the same measure and a state, pick a group category such as Sex, and click Update plot. Download the plot or table if needed.
 3. **Compare States:** choose the measure, survey response and group, then drag the year slider or press Play to see how the states change over time.
 
@@ -117,7 +117,7 @@ cs122_python_project
  |- BRFSS_*.ipynb       notebooks used to explore the data and plan the app
  |- templates           HTML pages (base, data, analysis, compare_states)
  |- static              style sheet, US state outlines, saved plots
- |- data                downloaded data (not tracked by git)
+ |- data                cleaned dataset for 7 measures (raw downloads are not tracked)
 ```
 
 ## Dependencies
