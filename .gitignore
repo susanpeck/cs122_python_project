@@ -8,10 +8,8 @@ __pycache__/
 
 # ignore the data files and do not upload to Github
 OldFiles/
-data/
-data/raw/*.csv
-data/cleaned/*.csv
-data/metadata/*.json
+data/*
+!data/cleaned/
 static/plots/*.png
 static/js/plotly.min.js
 static/plots/*.csv

@@ -9,7 +9,6 @@ notebook first
 
 import re
 
-import pandas as pd
 import plotly.express as px
 
 from analysis import CDC_CALCULATED_NOTE, GROUP_DESCRIPTIONS, RESPONSE_PHRASES, question_for

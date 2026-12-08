@@ -1,15 +1,22 @@
 # BRFSS State Health Explorer
-This project was created for SJSU Advanced Python Course CS122. This is a working title.
+This project was created for SJSU Advanced Python Course CS122.
 
 ## Authors
 - Susan Peck, GitHub: [susanpeck](https://github.com/susanpeck)
 - Kanishka Yadav, GitHub: [kanishkay](https://github.com/kanishkay)
 
 ## Project Description
-This project is a Python application that retrieves state-level health survey estimates from the CDC's Behavioral Risk Factor Surveillance System (BRFSS) and lets users explore them interactively. The app downloads BRFSS prevalence data from 2011 onward from the CDC's open data portal and stores the selected indicators locally as CSV files. Users choose a health indicator, a state, and a range of years through a web interface. The app then analyzes how prevalence has changed over time and, where the data allow, how results for women compare with results for men. Results are displayed through interactive visualizations, including time-series plots and comparisons between states. Where available, confidence intervals will be included to help users understand the uncertainty associated with survey estimates.
+This project is a Python application that retrieves state-level health survey estimates from the CDC's Behavioral Risk Factor Surveillance System (BRFSS) and lets users explore them interactively. The app downloads BRFSS prevalence data from 2011 onward from the CDC's open data portal and stores the selected indicators locally as CSV files. Users choose a health indicator, a state, and a range of years through a web interface. The app then analyzes how prevalence has changed over time and, where the data allow, how results for women compare with results for men. Results are displayed through interactive visualizations, including time-series plots and comparisons between states. Where available, 95% confidence intervals are shown to help users understand the uncertainty associated with survey estimates.
 
-<!-- Uncomment and update the path once a screenshot is added to the repo -->
-<!-- ![Screenshot of the app](docs/screenshot.png) -->
+### Screenshots
+**Data Explorer**
+![Data Explorer page](docs/data_explorer.png)
+
+**Trends Over Time**
+![Trends Over Time page](docs/trends_over_time.png)
+
+**Compare States**
+![Compare States page](docs/compare_states.png)
 
 ## Project Outline/Plan
 
@@ -59,13 +66,13 @@ Visualization (planned, using matplotlib):
 
 Only 2011 and later data are used. CDC documentation for the 2011 data describes a change in weighting methods and the addition of cell phone respondents, so earlier years are not directly comparable.
 
-The `data` folder is ignored by git, so it will not exist after a fresh clone.
-To get or regenerate the data: run the app, open the Data Explorer page, choose a health measure and year range, and click **Refresh CDC data**. Each download is saved to `data/raw/` and merged into `data/cleaned/brfss_cleaned.csv`. Repeat for each measure you want to explore. The app creates the `data` folders the first time it runs.
+The repository includes a cleaned dataset (`data/cleaned/brfss_cleaned.csv`) covering **7 of the app's 23 measures** for 2011–2025: Current smoking, Binge drinking, Depression, Diabetes, General health rating, Asthma (current), and Heart attack. The app works with these right after cloning, with no API key or download needed. Asthma (current) and Heart attack include only some population groups.
+To add any of the other 16 measures: run the app, open the Data Explorer page, choose a health measure and year range, and click **Refresh CDC data**. Each download is saved to `data/raw/` and merged into `data/cleaned/brfss_cleaned.csv`. Repeat for each measure you want to explore. The app creates the `data` folders the first time it runs.
 
 ## Installation
 1. Clone the repository:
 ```
-git clone git@github.com:susanpeck/cs122_python_project.git
+git clone https://github.com/susanpeck/cs122_python_project.git
 cd cs122_python_project
 ```
 2. Create and activate the conda environment:
@@ -77,18 +84,21 @@ conda activate cs122
 ```
 pip install -r requirements.txt
 ```
-4. Download the data from inside the app (see Data sources above). No manual setup of the `data` folder is needed.
+4. No data setup is needed. The cleaned dataset for 7 of the 23 measures is included (see Data sources above).
 
 ## Usage
 Launch the app with:
 ```
 python app.py
 ```
+(If your Mac reports `command not found: python`, use `python3 app.py`.)
 
-Then open the address shown in the terminal in a web browser.
+Then open the address shown in the terminal in a web browser (http://127.0.0.1:5001).
+
+**Note:** the included data covers 7 of the 23 measures, and only those appear in the dropdowns at first. To explore another measure, open the Data Explorer page, choose it, and click **Refresh CDC data**. This needs an internet connection, but no API key.
 
 Quick walkthrough:
-1. **Data Explorer:** choose a health measure and year range and click Refresh CDC data. Use the preview filters to check the downloaded rows.
+1. **Data Explorer:** choose a health measure and use the preview filters to look at the rows. To add a measure that isn't included, choose it and click Refresh CDC data.
 2. **Trends Over Time:** choose the same measure and a state, pick a group category such as Sex, and click Update plot. Download the plot or table if needed.
 3. **Compare States:** choose the measure, survey response and group, then drag the year slider or press Play to see how the states change over time.
 
@@ -107,7 +117,7 @@ cs122_python_project
  |- BRFSS_*.ipynb       notebooks used to explore the data and plan the app
  |- templates           HTML pages (base, data, analysis, compare_states)
  |- static              style sheet, US state outlines, saved plots
- |- data                downloaded data (not tracked by git)
+ |- data                cleaned dataset for 7 measures (raw downloads are not tracked)
 ```
 
 ## Dependencies
@@ -129,6 +139,3 @@ cs122_python_project
 - Authors: Susan Peck and Kanishka Yadav
 - Course: CS122 Advanced Python, San José State University, Fall 2026
 - License: see the LICENSE file
-
-## Github notes
-Changes made on remote repositories should be "pulled" to local repositories to reflect recent changes
